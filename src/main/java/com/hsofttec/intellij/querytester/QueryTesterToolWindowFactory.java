@@ -32,6 +32,10 @@ import com.intellij.ui.content.Content;
 import com.intellij.ui.content.ContentFactory;
 import org.jetbrains.annotations.NotNull;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Properties;
+
 public class QueryTesterToolWindowFactory implements ToolWindowFactory {
     /**
      * Create the tool window content.
@@ -39,9 +43,24 @@ public class QueryTesterToolWindowFactory implements ToolWindowFactory {
      * @param project    current project
      * @param toolWindow current tool window
      */
-    public void createToolWindowContent( @NotNull Project project, @NotNull ToolWindow toolWindow ) {
+    public void createToolWindowContent(@NotNull Project project, @NotNull ToolWindow toolWindow) {
         QueryTester queryTester = new QueryTester(project);
         Content content = ContentFactory.getInstance().createContent(queryTester, "", false);
-        toolWindow.getContentManager( ).addContent( content );
+        toolWindow.getContentManager().addContent(content);
+        String title = buildInfoTooltip();
+        toolWindow.setStripeTitle(title == null ? "" : title);
+    }
+
+    private String buildInfoTooltip() {
+        try (InputStream in = getClass().getResourceAsStream("/querytester-build.properties")) {
+            if (in == null) {
+                return null;
+            }
+            Properties props = new Properties();
+            props.load(in);
+            return String.format("QueryTester %s (built %s)", props.getProperty("version"), props.getProperty("buildDate"));
+        } catch (IOException e) {
+            return null;
+        }
     }
 }

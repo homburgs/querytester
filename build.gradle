@@ -64,6 +64,12 @@ intellijPlatform {
     }
 }
 
+processResources {
+    def buildInfo = [version: pluginVersion, buildDate: new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date())]
+    inputs.properties(buildInfo)
+    filesMatching('querytester-build.properties') { expand(buildInfo) }
+}
+
 changelog {
     path = "${project.projectDir}/CHANGELOG.md"
     header = "[${-> version.get()}] - ${new SimpleDateFormat("yyyy-MM-dd").format(new Date())}"
