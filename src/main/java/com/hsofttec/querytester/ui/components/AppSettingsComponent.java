@@ -55,6 +55,7 @@ public class AppSettingsComponent {
     private final JTextField inputFieldSeparator = new JTextField();
     private final JCheckBox inputDisplayLockIcon = new JCheckBox("display lock icon");
     private final JCheckBox inputFixedColumns = new JCheckBox("fix id and key column on horizontal scrolling");
+    private final JCheckBox inputDarkMode = new JCheckBox("dark mode");
 
     public AppSettingsComponent() {
         inputFontFace.setModel(new FontFaceComboBoxModel());
@@ -85,9 +86,11 @@ public class AppSettingsComponent {
         addCell(new JLabel("Separator"), c, 0, 7, 1, GridBagConstraints.NONE, 0);
         addCell(inputFieldSeparator, c, 1, 7, 1, GridBagConstraints.HORIZONTAL, 1);
 
+        addCell(inputDarkMode, c, 0, 8, 2, GridBagConstraints.NONE, 0);
+
         panelConnections.add(new JScrollPane(listConnections), BorderLayout.CENTER);
         c.weighty = 1;
-        addCell(panelConnections, c, 0, 8, 4, GridBagConstraints.BOTH, 1);
+        addCell(panelConnections, c, 0, 9, 4, GridBagConstraints.BOTH, 1);
     }
 
     private void addCell(JComponent component, GridBagConstraints c, int x, int y, int width, int fill, double weightx) {
@@ -196,6 +199,14 @@ public class AppSettingsComponent {
 
     public void setFixedColumnsValue(boolean value) {
         inputFixedColumns.setSelected(value);
+    }
+
+    public boolean getDarkModeValue() {
+        return inputDarkMode.isSelected();
+    }
+
+    public void setDarkModeValue(boolean value) {
+        inputDarkMode.setSelected(value);
     }
 
     private void createConnectionsToolbar() {

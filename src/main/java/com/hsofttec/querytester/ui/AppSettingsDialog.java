@@ -75,6 +75,7 @@ public class AppSettingsDialog extends BaseDialog {
         modified |= appSettingsComponent.getFontSizeValue( ) != settings.getFontSize( );
         modified |= !appSettingsComponent.getFontFaceValue().equals(settings.getFontFace());
         modified |= !appSettingsComponent.getFieldSeparator().equals(settings.getFieldSeparator());
+        modified |= appSettingsComponent.getDarkModeValue() != settings.isDarkMode();
         return modified;
     }
 
@@ -92,6 +93,7 @@ public class AppSettingsDialog extends BaseDialog {
         SettingsService.save();
         FontSettingsChangedNotifier notifier = AppContext.eventBus().publisher(FontSettingsChangedNotifier.class);
         notifier.doAction( );
+        AppTheme.switchTo(appSettingsComponent.getDarkModeValue());
     }
 
     private void reset() {
@@ -105,5 +107,6 @@ public class AppSettingsDialog extends BaseDialog {
         appSettingsComponent.setFontSizeValue( settings.getFontSize( ) );
         appSettingsComponent.setFontFaceValue(settings.getFontFace());
         appSettingsComponent.setFieldSeparator(settings.getFieldSeparator());
+        appSettingsComponent.setDarkModeValue(settings.isDarkMode());
     }
 }

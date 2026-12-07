@@ -39,6 +39,7 @@ import com.hsofttec.querytester.services.SettingsService;
 import com.hsofttec.querytester.states.SettingsState;
 import com.hsofttec.querytester.ui.Notifier;
 import com.hsofttec.querytester.ui.QueryTester;
+import com.hsofttec.querytester.ui.dialog.ProgressDialog;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
@@ -116,7 +117,7 @@ public class QueryTab {
 
 
     public void startQueryExecution() {
-        JDialog progressDialog = createProgressDialog();
+        JDialog progressDialog = ProgressDialog.create(parent, "Executing query", "Execute query ...");
         SwingWorker<NscaleResult, Void> worker = new SwingWorker<>() {
             @Override
             protected NscaleResult doInBackground() {
@@ -176,22 +177,6 @@ public class QueryTab {
         worker.execute();
         // modal: blocks until the worker is done or cancelled
         progressDialog.setVisible(true);
-    }
-
-    /**
-     * modal dialog with an indeterminate progress bar, shown while a query is executed
-     */
-    private JDialog createProgressDialog() {
-        JDialog dialog = new JDialog(SwingUtilities.getWindowAncestor(parent), "Executing query", Dialog.ModalityType.APPLICATION_MODAL);
-        dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-        JProgressBar progressBar = new JProgressBar();
-        progressBar.setIndeterminate(true);
-        JPanel content = new JPanel(new BorderLayout(0, 8));
-        content.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-        content.add(new JLabel("Execute query ..."), BorderLayout.NORTH);
-        content.add(progressBar, BorderLayout.CENTER);
-        dialog.setContentPane(content);
-        return dialog;
     }
 
     /**

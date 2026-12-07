@@ -8,6 +8,10 @@
   including a minimal jlink Java runtime (`./gradlew jpackageImage`).
 - NQL editor based on RSyntaxTextArea with AutoComplete.
 - Main window bounds/maximized state and splitter positions are restored on the next start.
+- Dark mode (Darcula) besides light mode (IntelliJ), switchable via toolbar button or settings dialog; persisted in
+  the settings.
+- Export of the complete query result (all pages) to a CSV file via the context menu of the query editor; uses the
+  field separator from the settings.
 
 ### Changed
 

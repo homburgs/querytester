@@ -28,6 +28,8 @@ import com.hsofttec.querytester.AppContext;
 import com.hsofttec.querytester.completion.NqlCompletionProvider;
 import com.hsofttec.querytester.services.SettingsService;
 import com.hsofttec.querytester.states.SettingsState;
+import com.hsofttec.querytester.ui.AppTheme;
+import com.hsofttec.querytester.ui.notifiers.ExportQueryToCsvNotifier;
 import com.hsofttec.querytester.ui.notifiers.PrepareQueryExecutionNotifier;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.fife.ui.rsyntaxtextarea.SyntaxConstants;
@@ -43,10 +45,15 @@ public class NqlQueryTextbox extends RSyntaxTextArea {
     private static final String PLACEHOLDER = "... type your query and press Ctrl-Enter to execute, dude!";
     private static final String EXECUTE_QUERY_ACTION_KEY = "nql.executeQuery";
 
+    // false while the super constructor calls updateUI()
+    private boolean initialized;
+
     public NqlQueryTextbox( QueryTab owner ) {
         setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SQL);
         setBorder( BorderFactory.createEmptyBorder( ) );
+        AppTheme.applyEditorTheme(this);
         setFont( new Font( SETTINGS_STATE.getFontFace( ), Font.PLAIN, SETTINGS_STATE.getFontSize( ) ) );
+        initialized = true;
         Dimension preferredSize = getPreferredSize( );
         preferredSize.height = 200;
         setMaximumSize( preferredSize );
@@ -65,6 +72,34 @@ public class NqlQueryTextbox extends RSyntaxTextArea {
 
     public void fontSettingsChanged( ) {
         setFont( new Font( SETTINGS_STATE.getFontFace( ), Font.PLAIN, SETTINGS_STATE.getFontSize( ) ) );
+    }
+
+    /**
+     * default editor menu plus the csv export of the complete query result
+     */
+    @Override
+    protected JPopupMenu createPopupMenu() {
+        JPopupMenu popupMenu = super.createPopupMenu();
+        popupMenu.addSeparator();
+        JMenuItem exportMenuItem = new JMenuItem("Export result to CSV...");
+        exportMenuItem.addActionListener(actionEvent -> {
+            ExportQueryToCsvNotifier notifier = AppContext.eventBus().publisher(ExportQueryToCsvNotifier.class);
+            notifier.doAction();
+        });
+        popupMenu.add(exportMenuItem);
+        return popupMenu;
+    }
+
+    /**
+     * re-apply the editor color scheme after a light/dark switch
+     */
+    @Override
+    public void updateUI() {
+        super.updateUI();
+        if (initialized) {
+            AppTheme.applyEditorTheme(this);
+            fontSettingsChanged();
+        }
     }
 
     @Override

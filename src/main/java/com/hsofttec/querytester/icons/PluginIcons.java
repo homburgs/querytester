@@ -46,6 +46,8 @@ public class PluginIcons {
     public static final Icon NODE_CONSTANT = icon("node-constant");
     public static final Icon NODE_VARIABLE = icon("node-variable");
     public static final Icon NODE_FUNCTION = icon("node-function");
+    public static final Icon DARK_MODE = icon("darkMode");
+    public static final Icon LIGHT_MODE = icon("lightMode");
 
     private PluginIcons() {
     }

@@ -59,6 +59,13 @@ public class QueryService {
     private static final SettingsState SETTINGS = SettingsService.getSettings();
 
     public NscaleResult processQuery(NscaleQueryInformation queryInformation, int pageNumber) {
+        return processQuery(queryInformation, pageNumber, true);
+    }
+
+    /**
+     * @param resolveLocks false skips the lock state lookup (one server call per resource row)
+     */
+    public NscaleResult processQuery(NscaleQueryInformation queryInformation, int pageNumber, boolean resolveLocks) {
         NscaleResult nscaleResult = null;
 
         if (queryInformation == null || StringUtils.isBlank(queryInformation.getNqlQuery())) {
@@ -69,9 +76,9 @@ public class QueryService {
         try {
 
             switch (queryInformation.getQueryMode()) {
-                case REPOSITORY -> nscaleResult = processRepositoryQuery(queryInformation, pageNumber);
+                case REPOSITORY -> nscaleResult = processRepositoryQuery(queryInformation, pageNumber, resolveLocks);
                 case MASTERDATA -> nscaleResult = processMasterdataQuery(queryInformation, pageNumber);
-                case PRINCIPALS -> nscaleResult = processPrincipalQuery(queryInformation, pageNumber);
+                case PRINCIPALS -> nscaleResult = processPrincipalQuery(queryInformation, pageNumber, resolveLocks);
             }
 
             return nscaleResult;
@@ -126,7 +133,7 @@ public class QueryService {
      * @param pageNumber       page number to get
      * @return result set
      */
-    private NscaleResult processRepositoryQuery(NscaleQueryInformation queryInformation, int pageNumber) throws IllegalAccessException, InstantiationException {
+    private NscaleResult processRepositoryQuery(NscaleQueryInformation queryInformation, int pageNumber, boolean resolveLocks) throws IllegalAccessException, InstantiationException {
         Session session = connectionService.getSession();
         RepositoryService repositoryService = session.getRepositoryService();
         ResourceKey rootFolder = resolveRootFolder(repositoryService, queryInformation);
@@ -163,7 +170,7 @@ public class QueryService {
             return null;
         }
 
-        return toNscaleResult(resultTable, queryInformation.getQueryMode(), itemsTotal);
+        return toNscaleResult(resultTable, queryInformation.getQueryMode(), itemsTotal, resolveLocks);
     }
 
     /**
@@ -198,7 +205,7 @@ public class QueryService {
      * @param pageNumber       page number to get
      * @return result set
      */
-    private NscaleResult processPrincipalQuery(NscaleQueryInformation queryInformation, int pageNumber) throws IllegalAccessException, InstantiationException {
+    private NscaleResult processPrincipalQuery(NscaleQueryInformation queryInformation, int pageNumber, boolean resolveLocks) throws IllegalAccessException, InstantiationException {
         Session session = connectionService.getSession();
         UserManagementService userManagementService = session.getUserManagementService();
         String nqlQuery = prepareQuery(queryInformation.getNqlQuery(), pageNumber);
@@ -222,7 +229,7 @@ public class QueryService {
             return null;
         }
 
-        return toNscaleResult(resultTable, queryInformation.getQueryMode(), itemsTotal);
+        return toNscaleResult(resultTable, queryInformation.getQueryMode(), itemsTotal, resolveLocks);
     }
 
     /**
@@ -231,9 +238,10 @@ public class QueryService {
      * @param resultTable result table returned by the server
      * @param queryMode   query mode
      * @param itemsTotal  total number of matching items
+     * @param resolveLocks fetch the lock state of each resource
      * @return result set
      */
-    private NscaleResult toNscaleResult(ResultTable resultTable, QueryMode queryMode, int itemsTotal) throws IllegalAccessException, InstantiationException {
+    private NscaleResult toNscaleResult(ResultTable resultTable, QueryMode queryMode, int itemsTotal, boolean resolveLocks) throws IllegalAccessException, InstantiationException {
         BasicDynaClass dynaClass = createDynaClass(resultTable.getPropertyNames(), queryMode);
         List<DynaBean> dynaBeans = new ArrayList<>();
 
@@ -243,7 +251,9 @@ public class QueryService {
             if (resultTable instanceof ResourceResultTable resourceResultTable) {
                 ResourceKey resourceKey = resourceResultTable.getResourceKeys()[rowIndex];
                 dynaBean.set(QueryTesterConstants.DBEAN_PROPERTY_NAME_KEY, resourceKey.getResourceId());
-                dynaBean.set(QueryTesterConstants.DBEAN_PROPERTY_NAME_LOCKED, isResourceLocked(resourceKey));
+                if (resolveLocks) {
+                    dynaBean.set(QueryTesterConstants.DBEAN_PROPERTY_NAME_LOCKED, isResourceLocked(resourceKey));
+                }
             }
             dynaBean.set(QueryTesterConstants.DBEAN_PROPERTY_NAME_LINENO, rowIndex + 1);
 

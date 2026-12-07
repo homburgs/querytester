@@ -24,12 +24,12 @@
 
 package com.hsofttec.querytester;
 
-import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.extras.FlatSVGUtils;
 import com.hsofttec.querytester.services.ConnectionSettingsService;
 import com.hsofttec.querytester.services.SettingsService;
 import com.hsofttec.querytester.services.WindowStateService;
 import com.hsofttec.querytester.states.WindowState;
+import com.hsofttec.querytester.ui.AppTheme;
 import com.hsofttec.querytester.ui.Notifier;
 import com.hsofttec.querytester.ui.QueryTester;
 
@@ -51,7 +51,7 @@ public class QueryTesterApp {
     }
 
     private static void createAndShow() {
-        FlatLightLaf.setup();
+        AppTheme.setup();
 
         JLabel statusBar = new JLabel(buildInfo());
         statusBar.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));

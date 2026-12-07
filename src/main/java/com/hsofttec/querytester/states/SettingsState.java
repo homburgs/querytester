@@ -39,6 +39,7 @@ public class SettingsState {
     private String fontFace;
     private String fieldSeparator;
     private int fontSize;
+    private boolean darkMode;
 
     public SettingsState() {
         showKeyColumn = true;

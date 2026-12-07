@@ -24,21 +24,15 @@
 
 package com.hsofttec.querytester.renderer;
 
-import com.ceyoniq.nscale.al.core.common.ObjectclassName;
 import com.hsofttec.querytester.QueryTesterConstants;
 import com.hsofttec.querytester.icons.PluginIcons;
+import com.hsofttec.querytester.utils.ValueFormatter;
 import org.apache.commons.beanutils.DynaBean;
 import org.apache.commons.beanutils.DynaProperty;
-import org.apache.commons.lang3.time.DateFormatUtils;
-import org.joda.time.DateTime;
-import org.joda.time.YearMonthDay;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 
 public class DynaPropertyTableCellRenderer extends DefaultTableCellRenderer {
     @Override
@@ -61,7 +55,7 @@ public class DynaPropertyTableCellRenderer extends DefaultTableCellRenderer {
                 }
                 value = "";
             } else {
-                value = convertValueToString(dynaBean.get(name));
+                value = ValueFormatter.format(dynaBean.get(name));
             }
         }
 
@@ -69,57 +63,6 @@ public class DynaPropertyTableCellRenderer extends DefaultTableCellRenderer {
         setIcon(lockIcon);
         setHorizontalAlignment(lockIcon != null ? CENTER : LEADING);
         return component;
-    }
-
-    private String convertValueToString( Object rawValue ) {
-        String stringValue = "";
-
-        if (rawValue == null) {
-            stringValue = "null";
-        } else {
-            if (rawValue instanceof ArrayList) {
-                List arrayList = ((ArrayList) rawValue);
-                if (arrayList.isEmpty()) {
-                    stringValue = "<Empty>";
-                } else {
-                    StringBuilder valueBuilder = new StringBuilder("[");
-                    for (Object element : arrayList) {
-                        if (element == null) {
-                            valueBuilder.append("<null>");
-                        } else {
-                            valueBuilder.append(convertValueToString(element)).append(";");
-                        }
-                    }
-
-                    if (!arrayList.isEmpty()) {
-                        valueBuilder.deleteCharAt(valueBuilder.length() - 1);
-                    }
-
-                    valueBuilder.append("]");
-                    stringValue = valueBuilder.toString();
-                }
-            } else if (rawValue instanceof ObjectclassName) {
-                stringValue = ((ObjectclassName) rawValue).getName();
-            } else if (rawValue instanceof DateTime) {
-                stringValue = ((DateTime) rawValue).toString("yyyy-MM-dd hh:mm:ss");
-            } else if (rawValue instanceof Date) {
-                stringValue = DateFormatUtils.format((Date) rawValue, "yyyy-MM-dd");
-            } else if (rawValue instanceof YearMonthDay) {
-                stringValue = ((YearMonthDay) rawValue).toString("yyyy-MM-dd");
-            } else if (rawValue instanceof Boolean) {
-                stringValue = ((Boolean) rawValue).toString();
-            } else if (rawValue instanceof Integer) {
-                stringValue = ((Integer) rawValue).toString();
-            } else if (rawValue instanceof Double) {
-                stringValue = ((Double) rawValue).toString();
-            } else if (rawValue instanceof Long) {
-                stringValue = ((Long) rawValue).toString();
-            } else {
-                stringValue = String.valueOf(rawValue);
-            }
-        }
-
-        return stringValue;
     }
 
 }

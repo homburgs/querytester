@@ -32,6 +32,7 @@ import com.hsofttec.querytester.models.NscaleQueryInformation;
 import com.hsofttec.querytester.states.ConnectionSettings;
 import com.hsofttec.querytester.ui.actions.AddQueryTabAction;
 import com.hsofttec.querytester.ui.actions.ShowPluginSettingsAction;
+import com.hsofttec.querytester.ui.actions.ToggleThemeAction;
 import com.hsofttec.querytester.ui.components.*;
 import com.hsofttec.querytester.ui.notifiers.*;
 import com.hsofttec.querytester.utils.EventBus;
@@ -64,6 +65,7 @@ public class QueryTester extends JPanel {
         toolBar.setFloatable(false);
         toolBar.add(new AddQueryTabAction(this));
         toolBar.add(new ShowPluginSettingsAction(this));
+        toolBar.add(new ToggleThemeAction());
         return toolBar;
     }
 
@@ -175,6 +177,15 @@ public class QueryTester extends JPanel {
             if (queryTab != null) {
                 queryTab.getQueryResultTablePanel().getQueryResultTable().fontSettingsChanged();
                 queryTab.getQueryTextboxPanel().getQueryTextbox().fontSettingsChanged();
+            }
+        });
+        eventBus.subscribe(ExportQueryToCsvNotifier.class, (ExportQueryToCsvNotifier) () -> {
+            QueryTab queryTab = getActiveQueryTab();
+            if (queryTab != null) {
+                NscaleQueryInformation queryInformation = buildQueryInformation(queryTab);
+                if (queryInformation != null) {
+                    new CsvExportTask(queryTab.getQueryTextbox(), queryInformation).start();
+                }
             }
         });
     }
