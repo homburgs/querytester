@@ -1,16 +1,11 @@
-import org.jetbrains.changelog.Changelog
-import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
-import org.jetbrains.intellij.platform.gradle.TestFrameworkType
-
 import java.text.SimpleDateFormat
 
 plugins {
     id "java"
-    id 'org.jetbrains.intellij.platform' version '2.20.1'
-    id "org.jetbrains.changelog" version "2.5.0"
+    id "application"
 }
 
-group = "com.hsofttec.intellij"
+group = "com.hsofttec"
 version = "${pluginVersion}"
 
 def lombokVersion = '1.18.48'
@@ -20,64 +15,15 @@ java {
     targetCompatibility = javaTargetVersion
 }
 
-repositories {
-    intellijPlatform {
-        defaultRepositories()
-    }
-}
-
-intellijPlatform {
-    buildSearchableOptions = false
-    pluginConfiguration {
-        name = "QueryTester"
-        version = "${pluginVersion}"
-        vendor {
-            name = 'Sven Homburg'
-            email = 'Sven.Homburg@hsofttec.com'
-        }
-        ideaVersion {
-            sinceBuild = '243'
-//            untilBuild = '263.*'
-        }
-        changeNotes = provider {
-            changelog.renderItem(
-                    (changelog.getOrNull(project.version.toString()) ?: changelog.getUnreleased())
-                            .withHeader(false)
-                            .withEmptySections(false),
-                    Changelog.OutputType.HTML
-            )
-        }
-    }
-    signing {
-        certificateChain = System.getenv("CERTIFICATE_CHAIN")
-        privateKey = System.getenv("PRIVATE_KEY")
-        password = System.getenv("PRIVATE_KEY_PASSWORD")
-    }
-    pluginVerification {
-        ides {
-            create IntelliJPlatformType.IntellijIdeaCommunity, "2024.3"
-            recommended()
-        }
-    }
-    publishing {
-        token = providers.gradleProperty('jetbrains_marketplace_token_querytester')
-    }
+application {
+    mainClass = 'com.hsofttec.querytester.QueryTesterApp'
+    applicationName = 'QueryTester'
 }
 
 processResources {
     def buildInfo = [version: pluginVersion, buildDate: new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date())]
     inputs.properties(buildInfo)
     filesMatching('querytester-build.properties') { expand(buildInfo) }
-}
-
-changelog {
-    path = "${project.projectDir}/CHANGELOG.md"
-    header = "[${-> version.get()}] - ${new SimpleDateFormat("yyyy-MM-dd").format(new Date())}"
-    headerParserRegex = ~/(\d+\.\d+\.\d+)/
-    itemPrefix = "-"
-    keepUnreleasedSection = true
-    unreleasedTerm = "[Unreleased]"
-    groups = ["Added", "Changed", "Removed", "Fixed", "Security"]
 }
 
 dependencies {
@@ -90,20 +36,60 @@ dependencies {
         exclude group: "org.slf4j"
     }
 
+    implementation 'com.formdev:flatlaf:3.6'
+    implementation 'com.formdev:flatlaf-extras:3.6'
+    implementation 'com.fifesoft:rsyntaxtextarea:3.6.0'
+    implementation 'com.fifesoft:autocomplete:3.3.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
+    implementation 'net.java.dev.jna:jna-platform:5.17.0'
+    implementation 'org.slf4j:slf4j-api:2.0.17'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+
+    compileOnly 'org.jetbrains:annotations:26.0.2'
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
     annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+}
 
-    testCompileOnly "org.projectlombok:lombok:${lombokVersion}"
-    testAnnotationProcessor "org.projectlombok:lombok:${lombokVersion}"
+// --- Self-contained distribution: jlink runtime + jpackage app-image ---------------------------------
 
-    intellijPlatform {
-        intellijIdeaCommunity '2024.3.6'
+def jdkHome = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(javaTargetVersion as int)
+}.map { it.metadata.installationPath.asFile }
 
-        pluginVerifier()
-        zipSigner()
+// determined with jdeps --print-module-deps over all runtime jars, plus crypto/charsets for HTTPS connections
+def jlinkModules = 'java.base,java.desktop,java.logging,java.management,java.naming,java.rmi,java.sql,java.xml,' +
+        'jdk.unsupported,jdk.crypto.ec,jdk.charsets,jdk.localedata'
 
-        testFramework TestFrameworkType.Platform.INSTANCE
-    }
+tasks.register('jlinkRuntime', Exec) {
+    group = 'distribution'
+    description = 'Creates a minimal Java runtime image with jlink.'
+    def runtimeDir = layout.buildDirectory.dir('jlink-runtime')
+    outputs.dir(runtimeDir)
+    doFirst { delete runtimeDir }
+    executable = jdkHome.map { new File(it, 'bin/jlink').absolutePath }.get()
+    args '--add-modules', jlinkModules,
+            '--strip-debug', '--no-header-files', '--no-man-pages', '--compress', 'zip-6',
+            '--include-locales', 'en,de',
+            '--output', runtimeDir.get().asFile.absolutePath
+}
 
-    testImplementation 'junit:junit:4.13.2'
+tasks.register('jpackageImage', Exec) {
+    group = 'distribution'
+    description = 'Creates a self-contained application image (no installed Java required).'
+    dependsOn 'installDist', 'jlinkRuntime'
+    def destDir = layout.buildDirectory.dir('jpackage')
+    def libDir = layout.buildDirectory.dir('install/QueryTester/lib')
+    outputs.dir(destDir)
+    doFirst { delete destDir }
+    executable = jdkHome.map { new File(it, 'bin/jpackage').absolutePath }.get()
+    args '--type', 'app-image',
+            '--name', 'QueryTester',
+            '--app-version', pluginVersion,
+            '--vendor', 'Sven Homburg',
+            '--input', libDir.get().asFile.absolutePath,
+            '--main-jar', "${project.name}-${version}.jar",
+            '--main-class', application.mainClass.get(),
+            '--runtime-image', layout.buildDirectory.dir('jlink-runtime').get().asFile.absolutePath,
+            '--java-options', '-Xmx1g',
+            '--dest', destDir.get().asFile.absolutePath
 }

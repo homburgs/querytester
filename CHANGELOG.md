@@ -4,13 +4,28 @@
 
 ### Added
 
+- Standalone desktop application (`QueryTesterApp`) with FlatLaf look & feel; ships as a self-contained app image
+  including a minimal jlink Java runtime (`./gradlew jpackageImage`).
+- NQL editor based on RSyntaxTextArea with AutoComplete.
+- Main window bounds/maximized state and splitter positions are restored on the next start.
+
 ### Changed
 
+- Settings, connections and query history are stored as JSON in `%APPDATA%\QueryTester` (`~/.querytester` elsewhere).
+- Package renamed to `com.hsofttec.querytester`.
+- Query tab layout: query editor and connection/options side by side at the top, result table across the full width
+  below.
+
 ### Removed
+
+- IntelliJ platform dependency; the tool is no longer an IDE plugin.
 
 ### Fixed
 
 ### Security
+
+- Connection passwords are stored encrypted with Windows DPAPI (bound to the Windows user account) instead of plain
+  text; existing plain text passwords are encrypted on the next start.
 
 ## 1.5.2 - 2026-11-09
 
