@@ -32,18 +32,32 @@ jobs:
       - name: Build distributions
         env:
           repository_manager_repo_0_url: https://source.ceyoniq.com/.*
-          repository_manager_repo_0_username: s.homburg@ceyoniq.com
+          repository_manager_repo_0_username: ${{ secrets.CEYONIQ_GITLAB_USERNAME }}
           repository_manager_repo_0_token_name: Private-Token
           repository_manager_repo_0_token_value: ${{ secrets.CEYONIQ_GITLAB_TOKEN }}
           repository_manager_repo_0_validator: gitlab
         run: >
           ./gradlew build packageDistributions --no-daemon
+
       - uses: actions/upload-artifact@v4
         with:
-          name: QueryTester-distributions
+          name: QueryTester-nojre
+          path: build/distributions/*-nojre.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QueryTester-jre
+          path: build/distributions/*-jre.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QueryTester-fatjar
           path: |
-            build/distributions/*.zip
-            build/distributions/*.jar
+            build/distributions/*-all.jar
             build/distributions/QueryTester.bat
             build/distributions/QueryTester.sh
           if-no-files-found: error
