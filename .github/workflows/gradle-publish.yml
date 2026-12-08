@@ -32,6 +32,7 @@ jobs:
       - name: Build distributions
         env:
           repository_manager_repo_0_url: https://source.ceyoniq.com/.*
+          repository_manager_repo_0_username: s.homburg@ceyoniq.com
           repository_manager_repo_0_token_name: Private-Token
           repository_manager_repo_0_token_value: ${{ secrets.CEYONIQ_GITLAB_TOKEN }}
           repository_manager_repo_0_validator: gitlab
