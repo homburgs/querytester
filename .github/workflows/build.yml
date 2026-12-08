@@ -13,6 +13,7 @@ jobs:
   build:
     # Windows runner: the jlink runtime in the -jre distribution is platform specific
     runs-on: windows-latest
+    environment: FeatureDistribution
     defaults:
       run:
         shell: bash
