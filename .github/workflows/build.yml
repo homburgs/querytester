@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  push:
+    branches: [ feature/standalone-app ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Windows runner: the jlink runtime in the -jre distribution is platform specific
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      # nscale connector comes from the private Ceyoniq GitLab registry (Gradle Repository Manager plugin credentials)
+      - name: Build distributions
+        env:
+          CEYONIQ_GITLAB_TOKEN: ${{ secrets.CEYONIQ_GITLAB_TOKEN }}
+        run: >
+          ./gradlew build packageDistributions --no-daemon
+          "-Prepository_manager_repo_ci_url=https://source.ceyoniq.com/.*"
+          "-Prepository_manager_repo_ci_token_name=Private-Token"
+          "-Prepository_manager_repo_ci_token_value=$CEYONIQ_GITLAB_TOKEN"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QueryTester-distributions
+          path: |
+            build/distributions/*.zip
+            build/distributions/*.jar
+            build/distributions/QueryTester.bat
+            build/distributions/QueryTester.sh
+          if-no-files-found: error
+          retention-days: 30

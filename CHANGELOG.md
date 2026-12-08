@@ -12,6 +12,13 @@
   the settings.
 - Export of the complete query result (all pages) to a CSV file via the context menu of the query editor; uses the
   field separator from the settings.
+- F1 in the query editor opens the NQL reference (PDF, bundled) in the default PDF viewer.
+- Distribution ZIPs with and without bundled Java runtime (`./gradlew packageDistributions`); both start via
+  `bin/QueryTester.bat` / `bin/QueryTester`, the `-jre` variant uses the bundled runtime in `runtime/`.
+- Executable fat jar `QueryTester-<version>-all.jar` (`./gradlew fatJar`, needs installed Java 21) with start
+  scripts `QueryTester.bat` / `QueryTester.sh`.
+- GitHub Actions CI (`.github/workflows/build.yml`): builds all distributions on Windows and keeps them as workflow
+  artifacts; needs the repository secret `CEYONIQ_GITLAB_TOKEN`.
 
 ### Changed
 
@@ -19,6 +26,8 @@
 - Package renamed to `com.hsofttec.querytester`.
 - Query tab layout: query editor and connection/options side by side at the top, result table across the full width
   below.
+- The lock state of result rows is only fetched when "display locks" is enabled in the settings; this saves one server
+  call per row otherwise.
 
 ### Removed
 

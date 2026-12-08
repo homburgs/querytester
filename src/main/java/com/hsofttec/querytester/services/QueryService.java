@@ -42,24 +42,23 @@ import com.hsofttec.querytester.models.NscaleQueryInformation;
 import com.hsofttec.querytester.models.NscaleResult;
 import com.hsofttec.querytester.states.SettingsState;
 import com.hsofttec.querytester.ui.Notifier;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.beanutils.BasicDynaClass;
 import org.apache.commons.beanutils.DynaBean;
 import org.apache.commons.beanutils.DynaProperty;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
 
 
+@Slf4j
 public class QueryService {
-    private static final Logger logger = LoggerFactory.getLogger(QueryService.class);
     private static final ConnectionService connectionService = ConnectionService.getInstance();
     private static final SettingsState SETTINGS = SettingsService.getSettings();
 
     public NscaleResult processQuery(NscaleQueryInformation queryInformation, int pageNumber) {
-        return processQuery(queryInformation, pageNumber, true);
+        return processQuery(queryInformation, pageNumber, SETTINGS.isDisplayLockItem());
     }
 
     /**

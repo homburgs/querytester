@@ -29,6 +29,7 @@ import com.hsofttec.querytester.completion.NqlCompletionProvider;
 import com.hsofttec.querytester.services.SettingsService;
 import com.hsofttec.querytester.states.SettingsState;
 import com.hsofttec.querytester.ui.AppTheme;
+import com.hsofttec.querytester.ui.NqlReference;
 import com.hsofttec.querytester.ui.notifiers.ExportQueryToCsvNotifier;
 import com.hsofttec.querytester.ui.notifiers.PrepareQueryExecutionNotifier;
 import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
@@ -44,6 +45,7 @@ public class NqlQueryTextbox extends RSyntaxTextArea {
     private static final SettingsState SETTINGS_STATE = SettingsService.getSettings( );
     private static final String PLACEHOLDER = "... type your query and press Ctrl-Enter to execute, dude!";
     private static final String EXECUTE_QUERY_ACTION_KEY = "nql.executeQuery";
+    private static final String SHOW_NQL_REFERENCE_ACTION_KEY = "nql.showReference";
 
     // false while the super constructor calls updateUI()
     private boolean initialized;
@@ -66,6 +68,14 @@ public class NqlQueryTextbox extends RSyntaxTextArea {
             public void actionPerformed(ActionEvent actionEvent) {
                 PrepareQueryExecutionNotifier notifier = AppContext.eventBus().publisher(PrepareQueryExecutionNotifier.class);
                 notifier.doAction( );
+            }
+        });
+
+        getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0), SHOW_NQL_REFERENCE_ACTION_KEY);
+        getActionMap().put(SHOW_NQL_REFERENCE_ACTION_KEY, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent actionEvent) {
+                NqlReference.open();
             }
         });
     }

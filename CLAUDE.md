@@ -17,11 +17,17 @@ platform dependency.
 ./gradlew run                   # launch the app from Gradle
 ./gradlew installDist           # plain distribution (needs installed Java 21) in build/install/QueryTester
 ./gradlew jpackageImage         # self-contained app image incl. jlink runtime in build/jpackage/QueryTester
+./gradlew packageDistributions  # build/distributions: QueryTester-<version>-nojre.zip / -jre.zip / -all.jar
+./gradlew fatJar                # only the fat jar + start scripts from src/fatjar (needs installed Java 21)
 ```
 
 `jpackageImage` = `installDist` + `jlinkRuntime` (minimal runtime, module list `jlinkModules` in `build.gradle`,
 determined via `jdeps --print-module-deps`; extend it when a new dependency needs another JDK module) + `jpackage
 --type app-image`. The result runs on machines without Java.
+
+`packageDistributions` = `distZip` (classifier `nojre`) + `jreZip`: start scripts and `lib/` from `installDist` plus
+the jlink runtime as `runtime/`; the start scripts are patched to set `JAVA_HOME` to `runtime/` (fails the build if
+the Gradle start script template changes). No `.exe` launcher.
 
 There are no tests in this repo (`src/test` does not exist). Verify changes via `./gradlew run`.
 
@@ -32,7 +38,8 @@ Key version knobs live in `gradle.properties`: `pluginVersion` (app version), `j
 
 The nscale connector (`com.ceyoniq.nscale.applicationlayer:al-advanced-connector`) is pulled from a private Maven repo
 configured in `settings.gradle` (Gradle Repository Manager plugin); without the repo credentials the build cannot
-resolve dependencies.
+resolve dependencies. The plugin reads them from Gradle properties `repository_manager_repo_<id>_url|token_name|
+token_value`; CI (`.github/workflows/build.yml`) passes them via `-P` from the secret `CEYONIQ_GITLAB_TOKEN`.
 
 ## Architecture
 

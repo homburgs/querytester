@@ -53,7 +53,7 @@ public class AppSettingsComponent {
     private final ConnectionList listConnections = new ConnectionList();
     private final JPanel panelConnections = new JPanel(new BorderLayout());
     private final JTextField inputFieldSeparator = new JTextField();
-    private final JCheckBox inputDisplayLockIcon = new JCheckBox("display lock icon");
+    private final JCheckBox inputDisplayLockIcon = new JCheckBox("display lock icon (drastically reduces query performance)");
     private final JCheckBox inputFixedColumns = new JCheckBox("fix id and key column on horizontal scrolling");
     private final JCheckBox inputDarkMode = new JCheckBox("dark mode");
 

@@ -44,7 +44,7 @@ public class SettingsState {
     public SettingsState() {
         showKeyColumn = true;
         showIdColumn = true;
-        displayLockItem = true;
+        displayLockItem = false;
         fixedColumns = true;
         maxHistorySize = 25;
         maxResultSize = 100;

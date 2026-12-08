@@ -1,8 +1,11 @@
+import org.apache.tools.ant.filters.FixCrLfFilter
+
 import java.text.SimpleDateFormat
 
 plugins {
     id "java"
     id "application"
+    id 'edu.sc.seis.launch4j' version '4.0.0'
 }
 
 group = "com.hsofttec"
@@ -36,16 +39,16 @@ dependencies {
         exclude group: "org.slf4j"
     }
 
-    implementation 'com.formdev:flatlaf:3.6'
-    implementation 'com.formdev:flatlaf-extras:3.6'
-    implementation 'com.fifesoft:rsyntaxtextarea:3.6.0'
-    implementation 'com.fifesoft:autocomplete:3.3.2'
-    implementation 'com.fasterxml.jackson.core:jackson-databind:2.19.2'
-    implementation 'net.java.dev.jna:jna-platform:5.17.0'
-    implementation 'org.slf4j:slf4j-api:2.0.17'
-    runtimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+    implementation 'com.formdev:flatlaf:3.8'
+    implementation 'com.formdev:flatlaf-extras:3.8'
+    implementation 'com.fifesoft:rsyntaxtextarea:4.0.2'
+    implementation 'com.fifesoft:autocomplete:4.0.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.0'
+    implementation 'net.java.dev.jna:jna-platform:5.19.1'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
 
-    compileOnly 'org.jetbrains:annotations:26.0.2'
+    compileOnly 'org.jetbrains:annotations:26.1.0'
     compileOnly "org.projectlombok:lombok:${lombokVersion}"
     annotationProcessor "org.projectlombok:lombok:${lombokVersion}"
 }
@@ -92,4 +95,85 @@ tasks.register('jpackageImage', Exec) {
             '--runtime-image', layout.buildDirectory.dir('jlink-runtime').get().asFile.absolutePath,
             '--java-options', '-Xmx1g',
             '--dest', destDir.get().asFile.absolutePath
+}
+
+// --- Distribution ZIPs: without Java runtime (distZip) and with Java runtime (jreZip) -----------------
+
+tasks.named('distZip') { archiveClassifier = 'nojre' }
+
+// start script lines after which JAVA_HOME is pointed to the bundled runtime
+def batAppHomeAnchor = 'for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi'
+def shAppHomeAnchor = 'APP_HOME=$( cd -P "${APP_HOME:-./}.." > /dev/null && printf \'%s\\n\' "$PWD" ) || exit'
+
+tasks.register('jreZip', Zip) {
+    group = 'distribution'
+    description = 'Zips the application with start scripts and the bundled jlink Java runtime.'
+    dependsOn 'installDist', 'jlinkRuntime'
+    def installDir = layout.buildDirectory.dir('install/QueryTester')
+    archiveBaseName = 'QueryTester'
+    archiveClassifier = 'jre'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    def rootDir = "QueryTester-${version}-jre"
+
+    doFirst {
+        def binDir = installDir.get().dir('bin').asFile
+        if (!new File(binDir, 'QueryTester.bat').text.contains(batAppHomeAnchor)
+                || !new File(binDir, 'QueryTester').text.contains(shAppHomeAnchor)) {
+            throw new GradleException('start script template changed: APP_HOME anchor line not found')
+        }
+    }
+
+    into(rootDir) {
+        from(installDir) { include 'lib/**' }
+    }
+    into("${rootDir}/bin") {
+        from(installDir.map { it.dir('bin') }) { include 'QueryTester.bat' }
+        filter { String line -> line == batAppHomeAnchor ? "${line}\r\nset JAVA_HOME=%APP_HOME%\\runtime" : line }
+    }
+    into("${rootDir}/bin") {
+        from(installDir.map { it.dir('bin') }) { include 'QueryTester' }
+        filter { String line -> line == shAppHomeAnchor ? "${line}\nJAVA_HOME=\$APP_HOME/runtime" : line }
+        filePermissions { unix(0755) }
+    }
+    into("${rootDir}/runtime") {
+        from layout.buildDirectory.dir('jlink-runtime')
+    }
+}
+
+tasks.register('fatJar', Jar) {
+    group = 'distribution'
+    description = 'Builds a single executable jar including all runtime dependencies (needs installed Java 21).'
+    archiveBaseName = 'QueryTester'
+    archiveClassifier = 'all'
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    manifest {
+        attributes 'Main-Class': application.mainClass.get(), 'Multi-Release': 'true'
+    }
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    from { configurations.runtimeClasspath.collect { zipTree(it) } }
+    exclude 'module-info.class', 'META-INF/versions/*/module-info.class', 'META-INF/MANIFEST.MF',
+            'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    finalizedBy 'fatJarScripts'
+}
+
+tasks.register('fatJarScripts', Copy) {
+    group = 'distribution'
+    description = 'Copies the start scripts for the fat jar next to it.'
+    inputs.property('version', version)
+    from 'src/fatjar'
+    into layout.buildDirectory.dir('distributions')
+    filter { String line -> line.replace('@VERSION@', version.toString()) }
+    filesMatching('*.bat') { filter(FixCrLfFilter, eol: FixCrLfFilter.CrLf.newInstance('crlf')) }
+    filesMatching('*.sh') {
+        filter(FixCrLfFilter, eol: FixCrLfFilter.CrLf.newInstance('lf'))
+        filePermissions { unix(0755) }
+    }
+}
+
+tasks.register('packageDistributions') {
+    group = 'distribution'
+    description = 'Builds the distribution ZIPs (with and without Java runtime) and the fat jar.'
+    dependsOn 'distZip', 'jreZip', 'fatJar'
 }
