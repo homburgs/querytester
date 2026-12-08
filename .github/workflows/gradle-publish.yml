@@ -34,10 +34,10 @@ jobs:
           CEYONIQ_GITLAB_TOKEN: ${{ secrets.CEYONIQ_GITLAB_TOKEN }}
         run: >
           ./gradlew build packageDistributions --no-daemon
-          "-Prepository_manager_repo_0_url=https://source.ceyoniq.com/.*"
-          "-Prepository_manager_repo_0_token_name=Private-Token"
-          "-Prepository_manager_repo_0_token_value=${{ secrets.CEYONIQ_GITLAB_TOKEN }}"
-          "-Prepository_manager_repo_0_validator=gitlab"
+          -Prepository_manager_repo_0_url=https://source.ceyoniq.com/.*
+          -Prepository_manager_repo_0_token_name=Private-Token
+          -Prepository_manager_repo_0_token_value=${{ secrets.CEYONIQ_GITLAB_TOKEN }}
+          -Prepository_manager_repo_0_validator=gitlab
 
       - uses: actions/upload-artifact@v4
         with:
