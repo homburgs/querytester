@@ -45,6 +45,8 @@ jobs:
           path: build/distributions/*-nojre.zip
           if-no-files-found: error
           retention-days: 30
+          overwrite: 'true'
+          archive: 'false'
 
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -52,6 +54,8 @@ jobs:
           path: build/distributions/*-jre.zip
           if-no-files-found: error
           retention-days: 30
+          overwrite: 'true'
+          archive: 'false'
 
       - uses: actions/upload-artifact@v7.0.2
         with:
@@ -62,3 +66,4 @@ jobs:
             build/distributions/QueryTester.sh
           if-no-files-found: error
           retention-days: 30
+          overwrite: 'true'
