@@ -20,6 +20,10 @@
   <a href="#building-from-source">Building from source</a>
 </p>
 
+> [!IMPORTANT]
+> **This is an independent, community-driven project. It is neither supported nor maintained by Ceyoniq Technology
+> GmbH.** Please do not contact Ceyoniq support about this plugin — use the [issue list][4] instead.
+
 ![screenshot][5]
 
 ---
