@@ -144,6 +144,10 @@ Requires JDK 21. Version knobs (`pluginVersion`, `ideaVersion`, …) live in `gr
 The plugin is fully operational, but it is developed alongside day-to-day work and may still contain bugs.
 `BPNM` and `Workflow` exist in the query model but are not implemented yet.
 
+## Related projects
+
+- [querytester][6] — sister standalone application of this plugin.
+
 ## Contributing
 
 This project is under active development. Bug reports, feedback and suggestions are very welcome — please open an entry
@@ -163,3 +167,5 @@ Released under the [MIT license](LICENSE).
 [4]: https://github.com/homburgs/querytester/issues
 
 [5]: https://github.com/homburgs/querytester/blob/develop/docs/screenshot_small.png?raw=true
+
+[6]: https://github.com/homburgs/querytester
