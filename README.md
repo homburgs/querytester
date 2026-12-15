@@ -58,6 +58,8 @@ including basic repository operations such as creating, locking and deleting res
 - **Lock indicator** — a padlock column marks locked resources and updates immediately when you lock or unlock a row.
 - **Clipboard helpers** — *Copy Key* for the resource id, *Copy Selected Values* for the whole row with a configurable
   field separator.
+- **CSV export** — right-click in the query editor → *Export Result to CSV...* writes the complete result (all pages)
+  into a CSV file, using the configured field separator.
 
 ### Repository operations
 

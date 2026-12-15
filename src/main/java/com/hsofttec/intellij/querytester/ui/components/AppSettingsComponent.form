@@ -117,7 +117,6 @@
             <children>
               <component id="f6e3" class="com.hsofttec.intellij.querytester.ui.components.ConnectionList" binding="listConnections">
                 <constraints/>
-                <properties/>
               </component>
             </children>
           </scrollpane>
@@ -151,7 +150,7 @@
           </grid>
         </constraints>
         <properties>
-          <text value="display lock icon"/>
+          <text value="display lock icon (drastically reduces query performance)"/>
         </properties>
       </component>
     </children>

@@ -192,6 +192,15 @@ public class QueryTester extends SimpleToolWindowPanel {
                 queryTab.getQueryTextboxPanel().getQueryTextbox().fontSettingsChanged();
             }
         });
+        messageBusConnection.subscribe(ExportQueryToCsvNotifier.EXPORT_QUERY_TO_CSV_TOPIC, (ExportQueryToCsvNotifier) () -> {
+            QueryTab queryTab = getActiveQueryTab();
+            if (queryTab != null) {
+                NscaleQueryInformation queryInformation = buildQueryInformation(queryTab);
+                if (queryInformation != null) {
+                    new CsvExportTask(project, queryInformation).start();
+                }
+            }
+        });
     }
 
     /**

@@ -60,6 +60,7 @@
             <li><b>Fixed columns</b> &ndash; line number and key stay visible when scrolling horizontally</li>
             <li><b>Lock indicator</b> &ndash; a padlock column marks locked resources and updates immediately</li>
             <li><b>Clipboard helpers</b> &ndash; copy the resource key or all selected values with a configurable separator</li>
+            <li><b>CSV export</b> &ndash; export the complete query result (all pages) into a CSV file from the context menu of the query editor</li>
         </ul>
         <strong>Repository operations</strong>
         <ul>

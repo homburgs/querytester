@@ -28,10 +28,11 @@ import com.hsofttec.intellij.querytester.completion.NqlCompletionProvider;
 import com.hsofttec.intellij.querytester.services.SettingsService;
 import com.hsofttec.intellij.querytester.states.SettingsState;
 import com.hsofttec.intellij.querytester.ui.QueryTester;
+import com.hsofttec.intellij.querytester.ui.actions.ExportQueryToCsvAction;
 import com.hsofttec.intellij.querytester.ui.notifiers.PrepareQueryExecutionNotifier;
-import com.intellij.openapi.actionSystem.AnAction;
-import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.actionSystem.CustomShortcutSet;
+import com.intellij.openapi.actionSystem.*;
+import com.intellij.openapi.editor.ex.EditorEx;
+import com.intellij.openapi.editor.impl.ContextMenuPopupHandler;
 import com.intellij.util.messages.MessageBus;
 import com.intellij.util.textCompletion.TextFieldWithCompletion;
 import org.jetbrains.annotations.NotNull;
@@ -71,5 +72,19 @@ public class NqlQueryTextbox extends TextFieldWithCompletion {
 
     public void fontSettingsChanged( ) {
         setFont( new Font( SETTINGS_STATE.getFontFace( ), Font.PLAIN, SETTINGS_STATE.getFontSize( ) ) );
+    }
+
+    /**
+     * basic editor menu (cut/copy/paste) plus the csv export of the complete query result
+     */
+    @Override
+    protected @NotNull EditorEx createEditor() {
+        EditorEx editor = super.createEditor();
+        DefaultActionGroup popupGroup = new DefaultActionGroup();
+        popupGroup.add(ActionManager.getInstance().getAction(IdeActions.GROUP_BASIC_EDITOR_POPUP));
+        popupGroup.addSeparator();
+        popupGroup.add(new ExportQueryToCsvAction(queryTester));
+        editor.installPopupHandler(new ContextMenuPopupHandler.Simple(popupGroup));
+        return editor;
     }
 }

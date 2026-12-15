@@ -43,11 +43,11 @@ public class SettingsState {
     public SettingsState() {
         showKeyColumn = true;
         showIdColumn = true;
-        displayLockItem = true;
+        displayLockItem = false;
         fixedColumns = true;
         maxHistorySize = 25;
         maxResultSize = 100;
-        fontFace = "JetBrains Mono";
+        fontFace = "Courier New";
         fieldSeparator = "|";
         fontSize = 14;
     }
