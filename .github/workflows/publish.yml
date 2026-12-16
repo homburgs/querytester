@@ -12,7 +12,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment: Publishing
+    environment: FeatureDistribution
     permissions:
       contents: write   # attach plugin zip to the release
 
