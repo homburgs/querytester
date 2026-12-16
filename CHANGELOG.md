@@ -4,9 +4,6 @@
 
 ### Added
 
-- Export the complete query result (all pages) into a CSV file via *Export Result to CSV...* in the context menu of the
-  query editor; uses the configured field separator, UTF-8 with BOM for Excel.
-
 ### Changed
 
 ### Removed
@@ -14,6 +11,13 @@
 ### Fixed
 
 ### Security
+
+## [1.5.3] - 2026-12-16
+
+### Added
+
+- Export the complete query result (all pages) into a CSV file via *Export Result to CSV...* in the context menu of the
+  query editor; uses the configured field separator, UTF-8 with BOM for Excel.
 
 ## 1.5.2 - 2026-11-09
 
