@@ -150,7 +150,7 @@ The plugin is fully operational, but it is developed alongside day-to-day work a
 
 ## Related projects
 
-- [querytester][6] — sister standalone application of this plugin.
+- [querytester-ui][6] — sister standalone application of this plugin.
 
 ## Contributing
 
@@ -172,4 +172,4 @@ Released under the [MIT license](LICENSE).
 
 [5]: https://github.com/homburgs/querytester/blob/develop/docs/querytester-demo.gif?raw=true
 
-[6]: https://github.com/homburgs/querytester
+[6]: https://github.com/homburgs/querytester-ui
