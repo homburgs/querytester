@@ -167,6 +167,10 @@ public class QueryTester extends SimpleToolWindowPanel {
         messageBusConnection.subscribe(StartQueryExecutionNotifier.START_QUERY_EXECUTION_TOPIC, (StartQueryExecutionNotifier) queryInformation -> {
             QueryTab queryTab = getActiveQueryTab();
             if (queryTab != null) {
+                // a changed query starts on the first page, re-running the same query keeps the current page
+                if (!queryInformation.equals(queryTab.getQueryInformation())) {
+                    queryTab.setResultPageNumber(1);
+                }
                 queryTab.setQueryInformation(queryInformation);
                 queryTab.startQueryExecution();
             }

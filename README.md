@@ -24,7 +24,9 @@
 > **This is an independent, community-driven project. It is neither supported nor maintained by Ceyoniq Technology
 > GmbH.** Please do not contact Ceyoniq support about this plugin — use the [issue list][4] instead.
 
-![screenshot][5]
+![Query Tester demo: NQL completion, paging, lock/unlock, CSV export and masterdata query][5]
+
+<sub>Recorded with the real plugin UI and fictitious demo data.</sub>
 
 ---
 
@@ -168,6 +170,6 @@ Released under the [MIT license](LICENSE).
 
 [4]: https://github.com/homburgs/querytester/issues
 
-[5]: https://github.com/homburgs/querytester/blob/develop/docs/screenshot_small.png?raw=true
+[5]: https://github.com/homburgs/querytester/blob/develop/docs/querytester-demo.gif?raw=true
 
 [6]: https://github.com/homburgs/querytester

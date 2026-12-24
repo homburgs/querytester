@@ -10,6 +10,8 @@
 
 ### Fixed
 
+- A changed query now starts on the first result page instead of keeping the page number of the previous query.
+
 ### Security
 
 ## [1.5.3] - 2026-12-16

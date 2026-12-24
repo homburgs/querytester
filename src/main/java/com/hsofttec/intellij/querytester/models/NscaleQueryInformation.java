@@ -28,6 +28,7 @@ import com.hsofttec.intellij.querytester.QueryMode;
 import com.hsofttec.intellij.querytester.QueryType;
 import com.hsofttec.intellij.querytester.states.ConnectionSettings;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 @Data
 public class NscaleQueryInformation {
@@ -38,5 +39,9 @@ public class NscaleQueryInformation {
     private String masterdataScope;
     private QueryMode queryMode;
     private QueryType queryType;
+    /**
+     * result of the execution, not part of the query identity
+     */
+    @EqualsAndHashCode.Exclude
     private int totalSelectedItems;
 }
